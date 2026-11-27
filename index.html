@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioLearning - Tema 4</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script type="text/javascript">
+        (function() {
+            emailjs.init({ publicKey: "3LjnpLaDboHWv0VPY" });
+        })();
+    </script>
+    <style>
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        .iframe-container { position: relative; width: 100%; height: 75vh; border-radius: 1.5rem; overflow: hidden; box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1); }
+        .nav-btn { transition: all 0.3s ease; border-bottom: 3px solid transparent; white-space: nowrap; }
+        .nav-btn:hover { transform: translateY(-2px); }
+        .nav-btn.active { border-color: #10b981; color: #10b981; }
+        @keyframes pulse-dot { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+        .dot-pulse { animation: pulse-dot 1.2s infinite; }
+        .question-img { max-width: 100%; height: auto; border-radius: 0.5rem; margin: 0.5rem 0; }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans min-h-screen">
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="flex flex-col lg:flex-row justify-between items-center gap-4">
+                <div class="text-center lg:text-left">
+                    <h1 class="text-xl font-black text-emerald-600 tracking-tight">UNIDAD 4</h1>
+                    <p class="text-slate-500 font-bold text-xs uppercase">Tema 5.4: Edición, citación y revisión de textos</p>
+                </div>
+                
+                <nav class="flex flex-wrap justify-center gap-1 md:gap-4">
+                    <button onclick="prepQuiz('deber', this)" class="nav-btn active px-3 py-2 font-bold text-slate-700 flex items-center gap-2">
+                        <span>📚</span> Deber
+                    </button>
+                    <button onclick="prepQuiz('evaluacion', this)" class="nav-btn px-3 py-2 font-bold text-slate-700 flex items-center gap-2">
+                        <span>📝</span> Repaso
+                    </button>
+                    <button onclick="prepQuiz('extra', this)" class="nav-btn px-3 py-2 font-bold text-slate-700 flex items-center gap-2">
+                        <span>📊</span> Evaluación
+                    </button>
+                    <button onclick="showSection('pdf', this)" class="nav-btn px-3 py-2 font-bold text-slate-700 flex items-center gap-2">
+                        <span>📋</span> Pizarra
+                    </button>
+                    <button onclick="showSection('video', this)" class="nav-btn px-3 py-2 font-bold text-slate-700 flex items-center gap-2">
+                        <span>🎥</span> Video
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+    <main id="app" class="max-w-5xl mx-auto p-6"></main>
+    <script>
+        const DRIVE_PDF_URL = "https://drive.google.com/file/d/1TUGdJpVLlux9OuKASqBnYdkbYZ7PZBSg/view?usp=sharing";
+        const DRIVE_VIDEO_URL = "https://drive.google.com/file/d/1woTWrgWNVlVYdMintnh22IQNDykjlV0q/view?usp=sharing";
+
+        // PRINCIPAL (Deber + Repaso) – 50 preguntas
+        const quizData = [
+  {
+    question: 'Marque la opción que contiene únicamente afirmaciones VERDADERAS.<br>I. La escritura académica culmina con la redacción del borrador.<br>II. La revisión o pos-edición sirve para pulir el texto y cumplir convenciones.<br>III. El proceso de escritura es siempre lineal y no requiere iteraciones.<br>IV. La planificación incluye definir audiencia, propósito y estructura.',
+    options: ['A) II y IV', 'B) I y II', 'C) I y III', 'D) III y IV'],
+    answer: 'A) II y IV',
+    explanation: 'La escritura no termina con el borrador y el proceso no es lineal. Solo II y IV son verdaderas.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Complete la analogía: PLANIFICACIÓN es para BORRADOR, como REVISIÓN es para:',
+    options: ['A) Citar', 'B) Texto pulido', 'C) Plagio', 'D) Fuente'],
+    answer: 'B) Texto pulido',
+    explanation: 'La planificación produce el borrador; la revisión transforma ese borrador en el texto final pulido.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: '¿Cuál de los siguientes NO es un sistema de citación utilizado con frecuencia?',
+    options: ['A) APA', 'B) Vancouver', 'C) MLA', 'D) Chicago'],
+    answer: 'Ninguna (todas lo son)',
+    explanation: 'APA, Vancouver, MLA y Chicago son sistemas de citación de uso frecuente. El ejercicio presenta un error de formulación.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Complete los espacios en el siguiente ejemplo de cita textual con norma APA: “Según Pérez (2020), ‘el cambio climático es irreversible’ (p. __).” Si el extracto tiene más de 40 palabras, se presenta como un bloque independiente con sangría y sin ______.',
+    options: ['A) 40 - autor', 'B) 45 - año', 'C) 40 – serifas', 'D) 45 – comillas'],
+    answer: 'D) 45 – comillas',
+    explanation: 'En APA las citas de más de 40 palabras van en bloque con sangría y sin comillas (aunque el umbral correcto es 40).',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Relacione cada sistema de citación con su característica principal.<br>1. APA<br>2. Chicago<br>3. Vancouver<br>4. Zotero',
+    options: [
+      'A) 1c, 2b, 3a, 4d',
+      'B) 1a, 2c, 3b, 4d',
+      'C) 1d, 2a, 3c, 4b',
+      'D) 1b, 2d, 3a, 4c'
+    ],
+    answer: 'A) 1c, 2b, 3a, 4d',
+    explanation: 'APA = parentética (Autor, año); Chicago = notas al pie; Vancouver = numérico; Zotero = gestor de referencias.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Ordene las etapas del proceso de escritura según se presentan en el documento:<br>I. Revisión (pos-edición)<br>II. Planificación<br>III. Redacción del borrador',
+    options: ['A) I, II, III', 'B) III, I, II', 'C) II, I, III', 'D) II, III, I'],
+    answer: 'D) II, III, I',
+    explanation: 'Orden lógico del proceso: Planificación → Redacción del borrador → Revisión.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: '“La citación es fundamental por tres razones principales: dar credibilidad al trabajo, evitar el plagio y permitir a los lectores acceder a las fuentes originales.” ¿Qué opción refleja CORRECTAMENTE una de estas razones?',
+    options: [
+      'A) La citación reemplaza la necesidad de una bibliografía.',
+      'B) La citación evita que los autores reciban crédito por sus ideas.',
+      'C) La citación demuestra que el trabajo se basa en investigaciones previas.',
+      'D) La citación simplifica el texto eliminando detalles complejos.'
+    ],
+    answer: 'C) La citación demuestra que el trabajo se basa en investigaciones previas.',
+    explanation: 'La citación otorga credibilidad al demostrar que el trabajo se apoya en investigaciones previas.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: '¿Qué NO es un aspecto a revisar durante la pos-edición?',
+    options: [
+      'A) Claridad y coherencia del contenido.',
+      'B) Organización lógica de las ideas.',
+      'C) Uso correcto de la gramática y ortografía.',
+      'D) Preferencias políticas del autor.'
+    ],
+    answer: 'D) Preferencias políticas del autor.',
+    explanation: 'Las preferencias políticas del autor no forman parte de la revisión académica de un texto.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Según la 7ª edición de APA, ¿cuál es una novedad clave respecto al número de autores en la lista de referencias?',
+    options: [
+      'A) Se listan solo los primeros 3 autores, seguidos de “et al.”.',
+      'B) Se deben listar todos los autores, sin límite.',
+      'C) Se pueden listar hasta 20 autores antes de usar “et al.”.',
+      'D) Se usa “et al.” a partir del segundo autor.'
+    ],
+    answer: 'C) Se pueden listar hasta 20 autores antes de usar “et al.”.',
+    explanation: 'En APA 7ª se listan hasta 20 autores antes de utilizar “et al.” en la lista de referencias.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Seleccione las DOS características que son CORRECTAS sobre el estilo Vancouver/NLM.',
+    options: [
+      '1. Utiliza un sistema de citación numérico.',
+      '2. La lista de referencias va en orden alfabético.',
+      '3. Es comúnmente usado en medicina y ciencias de la salud.',
+      '4. Las citas en el texto usan el formato (Autor, año).'
+    ],
+    answer: ['1. Utiliza un sistema de citación numérico.', '3. Es comúnmente usado en medicina y ciencias de la salud.'],
+    explanation: 'Vancouver usa citación numérica y es el estilo predominante en medicina y ciencias de la salud.',
+    multi: 'ON',
+    maxSelect: 2
+  },
+  {
+    question: 'Seleccione las TRES acciones que corresponden al Nivel de Contenido y Estructura (Macro-nivel) durante la revisión.',
+    options: [
+      '1. Verificar la ortografía y puntuación.',
+      '2. Asegurar que las ideas sean pertinentes al tema.',
+      '3. Corregir errores gramaticales.',
+      '4. Evaluar la lógica de la estructura (introducción, desarrollo, conclusión).',
+      '5. Revisar que las fuentes estén bien integradas y citadas.',
+      '6. Ajustar márgenes y tipo de letra.'
+    ],
+    answer: [
+      '2. Asegurar que las ideas sean pertinentes al tema.',
+      '4. Evaluar la lógica de la estructura (introducción, desarrollo, conclusión).',
+      '5. Revisar que las fuentes estén bien integradas y citadas.'
+    ],
+    explanation: 'El macro-nivel se centra en el contenido, la lógica estructural y la integración de las fuentes.',
+    multi: 'ON',
+    maxSelect: 3
+  },
+  {
+    question: 'Complete la relación: CAUSA: No citar adecuadamente las ideas ajenas. EFECTO: …',
+    options: [
+      'A) Se da mayor credibilidad al trabajo.',
+      'B) Se permite el acceso a las fuentes originales.',
+      'C) Se incurre en plagio académico.',
+      'D) Se enriquece el vocabulario del texto.'
+    ],
+    answer: 'C) Se incurre en plagio académico.',
+    explanation: 'No citar correctamente las ideas de otros autores constituye plagio académico.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Ordene los elementos para formar una referencia correcta de un libro en APA 7ª edición:<br>I. Editorial.<br>II. Año de publicación.<br>III. Título del libro en cursiva.<br>IV. Apellido del autor, Iniciales.',
+    options: ['A) IV, II, III, I', 'B) II, IV, I, III', 'C) III, I, IV, II', 'D) I, III, II, IV'],
+    answer: 'A) IV, II, III, I',
+    explanation: 'Orden correcto en APA para un libro: Autor → (Año) → Título en cursiva → Editorial.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Un estudiante quiere verificar que su texto sea claro y coherente, y que no contenga plagio. ¿Qué par de herramientas es el MÁS adecuado para esto?',
+    options: [
+      'A) Correctores gramaticales y lista de cotejo.',
+      'B) Software antiplagio y feedback de un tutor.',
+      'C) Diccionario de sinónimos y plantilla de formato.',
+      'D) Gestor de referencias y manual de gramática.'
+    ],
+    answer: 'B) Software antiplagio y feedback de un tutor.',
+    explanation: 'El software antiplagio detecta coincidencias y el feedback de un tutor ayuda a evaluar claridad y coherencia.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Afirmación: El sistema Chicago de Notas y Bibliografía es el más utilizado en ciencias físicas y naturales.<br>Razón: Este sistema emplea citas parentéticas (Autor, fecha) dentro del texto, lo que lo hace muy conciso.',
+    options: [
+      'A) La afirmación y la razón son VERDADERAS, y la razón es una explicación correcta de la afirmación.',
+      'B) La afirmación y la razón son VERDADERAS, pero la razón NO es una explicación correcta de la afirmación.',
+      'C) La afirmación es FALSA, pero la razón es VERDADERA.',
+      'D) La afirmación es FALSA, y la razón es FALSA.'
+    ],
+    answer: 'D) La afirmación es FALSA, y la razón es FALSA.',
+    explanation: 'Chicago Notas se usa principalmente en humanidades e historia y no emplea citas parentéticas.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Marque la opción que contiene únicamente afirmaciones FALSAS.<br>I. La paráfrasis requiere el uso de comillas.<br>II. En una paráfrasis con APA, se debe incluir el número de página obligatoriamente.<br>III. La cita textual es la reformulación de ideas con palabras propias.<br>IV. “Según Shotton (1989), la adicción a la computadora es...” es un ejemplo de cita textual.',
+    options: ['A) I y II', 'B) I, II y III', 'C) II y IV', 'D) I, III y IV'],
+    answer: 'D) I, III y IV',
+    explanation: 'La paráfrasis no lleva comillas, la cita textual no es reformulación y el ejemplo dado es una paráfrasis.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Complete la analogía: ZOTERO es para GESTIÓN DE REFERENCIAS, como GRAMMARLY es para:',
+    options: [
+      'A) Edición de imágenes',
+      'B) Creación de mapas conceptuales',
+      'C) Traducción automática',
+      'D) Corrección gramatical y antiplagio'
+    ],
+    answer: 'D) Corrección gramatical y antiplagio',
+    explanation: 'Grammarly se utiliza principalmente para la corrección gramatical y detección de plagio.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: '¿Cuál de los siguientes elementos NO es un componente típico de una referencia de artículo de revista en estilo Vancouver?',
+    options: ['A) Volumen(número)', 'B) DOI', 'C) Año Mes día', 'D) Ciudad de publicación'],
+    answer: 'D) Ciudad de publicación',
+    explanation: 'En las referencias de artículos de revista en Vancouver no se incluye la ciudad de publicación.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Complete el ejemplo de primera cita de un libro en Chicago (Notas y Bibliografía): “1. María González, ______ (Quito: FONSAL, 2018), 120.” Y en la bibliografía, el formato sería: “González, María. ______. Quito: FONSAL, 2018.”',
+    options: [
+      'A) Historia del arte quiteño - Historia del arte quiteño',
+      'B) “Historia del arte quiteño” - “Historia del arte quiteño”',
+      'C) Historia del arte quiteño - “Historia del arte quiteño”',
+      'D) “Historia del arte quiteño” - Historia del arte quiteño'
+    ],
+    answer: 'A) Historia del arte quiteño - Historia del arte quiteño',
+    explanation: 'En Chicago Notas el título del libro va en cursiva tanto en la nota como en la bibliografía, sin comillas.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Relacione cada tipo de cita con su descripción correcta.<br>1. Cita Textual<br>2. Paráfrasis<br>3. Cita de cita<br>4. Cita sumaria',
+    options: [
+      'A) 1a, 2b, 3d, 4c',
+      'B) 1c, 2d, 3a, 4b',
+      'C) 1d, 2c, 3b, 4a',
+      'D) 1b, 2a, 3c, 4d'
+    ],
+    answer: 'D) 1b, 2a, 3c, 4d',
+    explanation: 'Textual = palabras exactas entre comillas; Paráfrasis = reformulación; Cita de cita = fuente secundaria; Sumaria = síntesis.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Ordene los niveles de revisión según la jerarquía propuesta en el documento, de mayor a menor alcance:<br>I. Nivel Gramatical y Notacional (Micro-nivel)<br>II. Nivel de Contenido y Estructura (Macro-nivel)<br>III. Nivel de Estilo y Redacción (Meso-nivel)<br>IV. Nivel de Formato',
+    options: ['A) II, III, I, IV', 'B) I, II, III, IV', 'C) IV, I, III, II', 'D) III, II, IV, I'],
+    answer: 'A) II, III, I, IV',
+    explanation: 'De mayor a menor alcance: Macro (contenido) → Meso (estilo) → Micro (gramática) → Formato.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: '“La precisión léxica consiste en evitar las ‘palabras baúl’ y sustituirlas por vocabulario específico.” ¿Cuál de los siguientes es un ejemplo de esta sustitución?',
+    options: [
+      'A) Cambiar “realizar entrevistas” por “entrevistar”.',
+      'B) Cambiar “problema complejo” por “asunto delicado”.',
+      'C) Cambiar “infundir ánimos” por “dar ánimos”.',
+      'D) Cambiar “concebir una idea” por “tener una idea”.'
+    ],
+    answer: 'A) Cambiar “realizar entrevistas” por “entrevistar”.',
+    explanation: 'Sustituir “realizar entrevistas” por “entrevistar” es un claro ejemplo de precisión léxica.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Si un estudiante dedica 20 horas totales a un trabajo, ¿cuántas horas debería dedicar a la revisión según el modelo ideal de Portocarrero y Gironella (50% planificar, 25% redactar, 25% revisar)?',
+    options: ['A) 10 horas', 'B) 2.5 horas', 'C) 15 horas', 'D) 5 horas'],
+    answer: 'D) 5 horas',
+    explanation: 'El 25 % de 20 horas equivale a 5 horas destinadas a la revisión.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: '¿Cuál de los siguientes es un error común a evitar en el estilo Vancouver?',
+    options: [
+      'A) Incluir el DOI para artículos de revista.',
+      'B) Numerar la lista de referencias alfabéticamente.',
+      'C) Usar la abreviatura oficial de la revista.',
+      'D) Listar hasta 6 autores antes de usar “et al.”.'
+    ],
+    answer: 'B) Numerar la lista de referencias alfabéticamente.',
+    explanation: 'En Vancouver la lista de referencias se ordena por orden de aparición (numérico), no alfabéticamente.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Seleccione las DOS características que son propias del sistema Autor-Fecha de Chicago.',
+    options: [
+      '1. Utiliza notas al pie de página para las citas.',
+      '2. La lista de referencias va en orden alfabético.',
+      '3. Las citas en el texto son parentéticas (Autor, Año).',
+      '4. Es el sistema más usado en humanidades e historia.'
+    ],
+    answer: [
+      '2. La lista de referencias va en orden alfabético.',
+      '3. Las citas en el texto son parentéticas (Autor, Año).'
+    ],
+    explanation: 'El sistema Autor-Fecha de Chicago utiliza citas parentéticas y lista de referencias en orden alfabético.',
+    multi: 'ON',
+    maxSelect: 2
+  },
+  {
+    question: 'Seleccione las TRES novedades clave de la 7ª edición de APA.',
+    options: [
+      '1. Se debe incluir “Recuperado de” antes de las URL.',
+      '2. Se acepta el uso de “ellos” en singular para lenguaje neutro.',
+      '3. Se deben listar hasta 7 autores en referencias antes de “et al.”.',
+      '4. Se debe incluir DOI o URL siempre, incluso sin hipervínculo.',
+      '5. Se recomienda especificar raza o etnia en metodologías cuando sea relevante.',
+      '6. El interlineado debe ser 1.5 en todo el documento.'
+    ],
+    answer: [
+      '2. Se acepta el uso de “ellos” en singular para lenguaje neutro.',
+      '4. Se debe incluir DOI o URL siempre, incluso sin hipervínculo.',
+      '5. Se recomienda especificar raza o etnia en metodologías cuando sea relevante.'
+    ],
+    explanation: 'Entre las novedades de APA 7ª destacan el uso de “ellos” singular, la inclusión siempre de DOI/URL y la mención de raza/etnia cuando es relevante.',
+    multi: 'ON',
+    maxSelect: 3
+  },
+  {
+    question: 'Complete la relación: CAUSA: Realizar una planificación detallada antes de escribir. EFECTO PRINCIPAL:',
+    options: [
+      'A) Se evita por completo la necesidad de revisar.',
+      'B) Se elimina la obligación de citar fuentes.',
+      'C) Se construye un borrador más sólido y estructurado.',
+      'D) Se reduce la cantidad de palabras del texto final.'
+    ],
+    answer: 'C) Se construye un borrador más sólido y estructurado.',
+    explanation: 'Una planificación cuidadosa permite elaborar un borrador más sólido y mejor estructurado.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Ordene los elementos para formar una referencia correcta de un artículo en APA 7ª edición:<br>I. Título del artículo.<br>II. Volumen(número), páginas.<br>III. Nombre de la revista en cursiva.<br>IV. Apellido, A. A., & Apellido, B. B. (Año).<br>V. DOI o URL',
+    options: [
+      'A) IV, I, III, II, V',
+      'B) I, IV, III, II, V',
+      'C) IV, III, I, II, V',
+      'D) I, III, IV, II, V'
+    ],
+    answer: 'A) IV, I, III, II, V',
+    explanation: 'Orden correcto: Autores (Año). Título del artículo. Nombre de la revista, volumen(número), páginas. DOI/URL.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Un autor quiere hacer su texto más atractivo y comprensible. ¿Qué recurso estilístico sería MENOS adecuado para un artículo de investigación científica formal?',
+    options: [
+      'A) Uso de preguntas retóricas.',
+      'B) Precisión léxica técnica.',
+      'C) Eliminación de frases cliché.',
+      'D) Uso extensivo de hipérboles.'
+    ],
+    answer: 'D) Uso extensivo de hipérboles.',
+    explanation: 'Las hipérboles no son apropiadas en un artículo científico formal porque restan objetividad y precisión.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Complete el cuadro que compara los sistemas de citación.<br>El sistema Chicago (Notas) se caracteriza por usar [1] y una bibliografía opcional, mientras que Vancouver usa un sistema [2] en el texto.',
+    options: [
+      'A) [1] Citas parentéticas (Autor, año) - [2] Numérico',
+      'B) [1] Notas al pie - [2] Autor-Fecha',
+      'C) [1] Notas al pie - [2] Numérico',
+      'D) [1] Citas numéricas - [2] Notas al pie'
+    ],
+    answer: 'C) [1] Notas al pie - [2] Numérico',
+    explanation: 'Chicago Notas utiliza notas al pie; Vancouver emplea un sistema numérico de citación.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Marque la opción que contiene únicamente afirmaciones VERDADERAS sobre herramientas de revisión.<br>I. Los correctores ortográficos son infalibles y detectan todos los errores de contexto.<br>II. Leer el texto en voz alta ayuda a identificar problemas de ritmo y fluidez.<br>III. Las listas de cotejo sirven para verificar el formato y la estructura.<br>IV. Pedir feedback externo es innecesario si se usa un software antiplagio.',
+    options: ['A) I y II', 'B) II y III', 'C) I y IV', 'D) III y IV'],
+    answer: 'B) II y III',
+    explanation: 'Leer en voz alta y usar listas de cotejo son prácticas efectivas; los correctores no son infalibles y el feedback externo sí es útil.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Complete la analogía: FEEDBACK EXTERNO es para OBJETIVIDAD, como LECTURA EN VOZ ALTA es para:',
+    options: ['A) Velocidad', 'B) Longitud del texto', 'C) Número de citas', 'D) Fluidez y sonoridad'],
+    answer: 'D) Fluidez y sonoridad',
+    explanation: 'La lectura en voz alta permite detectar problemas de fluidez, ritmo y sonoridad del texto.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: '¿Cuál de los siguientes NO es un recurso estilístico recomendado para hacer un texto más persuasivo?',
+    options: [
+      'A) Uso de preguntas retóricas.',
+      'B) Eliminación de frases cliché.',
+      'C) Abuso de palabras baúl.',
+      'D) Empleo de comparaciones y analogías.'
+    ],
+    answer: 'C) Abuso de palabras baúl.',
+    explanation: 'El abuso de palabras baúl empobrece el texto y no contribuye a la persuasión.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Complete las especificaciones de formato general para un documento en APA 7ª edición: Tipografía: ______ o Arial 11 pt. Márgenes: ______ en todos los lados. Interlineado: ______ en todo el texto.',
+    options: [
+      'A) Times New Roman 12 pt - 2.54 cm - Doble',
+      'B) Calibri 11 pt - 1.5 pulgadas - Simple',
+      'C) Times New Roman 12 pt - 1 pulgada - 1.5',
+      'D) Arial 12 pt - 2.54 cm - Simple'
+    ],
+    answer: 'A) Times New Roman 12 pt - 2.54 cm - Doble',
+    explanation: 'APA 7ª recomienda Times New Roman 12 pt (o Arial 11), márgenes de 2,54 cm e interlineado doble.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Relacione cada abreviatura latina (o su desuso) con su significado o recomendación en Chicago 17ª edición.<br>1. Ibíd<br>2. Op. cit.<br>3. Loc. cit.<br>4. Cita abreviada',
+    options: [
+      'A) 1b, 2a, 3c, 4d',
+      'B) 1a, 2b, 3d, 4c',
+      'C) 1c, 2d, 3a, 4b',
+      'D) 1d, 2c, 3b, 4a'
+    ],
+    answer: 'A) 1b, 2a, 3c, 4d',
+    explanation: 'Ibíd. = misma fuente y página de la nota anterior; op. cit. y loc. cit. se desaconsejan; se prefiere la cita abreviada.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Ordene los siguientes pasos para una revisión efectiva según se sugieren en el documento:<br>I. Revisar el contenido y la estructura (Macro-nivel).<br>II. Corregir errores gramaticales y ortográficos (Micro-nivel).<br>III. Dejar reposar el borrador para ganar distancia.<br>IV. Pedir feedback a un par o tutor.',
+    options: ['A) I, II, III, IV', 'B) IV, III, I, II', 'C) III, IV, I, II', 'D) III, I, II, IV'],
+    answer: 'D) III, I, II, IV',
+    explanation: 'Secuencia recomendada: dejar reposar el texto → revisar macro-nivel → micro-nivel → pedir feedback externo.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: '¿Cuál de los siguientes pares de palabras son EJEMPLOS de “palabras baúl”?',
+    options: [
+      'A) “Cosa” - “Asunto”',
+      'B) “Metodología” - “Resultados”',
+      'C) “Entrevistar” - “Analizar”',
+      'D) “Hipótesis” - “Variable”'
+    ],
+    answer: 'A) “Cosa” - “Asunto”',
+    explanation: '“Cosa” y “asunto” son términos vagos y sobreutilizados, típicos ejemplos de palabras baúl.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Un investigador quiere citar un párrafo de 50 palabras de Gómez (2021, p. 78). ¿Qué formato debe aplicar?',
+    options: [
+      'A) Integrarlo en su párrafo entre comillas.',
+      'B) Crear un bloque con sangría, sin comillas, e indicar autor, año y página al final.',
+      'C) Parafrasearlo obligatoriamente para evitar el bloque.',
+      'D) Omitir el número de página porque es un bloque.'
+    ],
+    answer: 'B) Crear un bloque con sangría, sin comillas, e indicar autor, año y página al final.',
+    explanation: 'Las citas de más de 40 palabras se presentan en bloque con sangría, sin comillas, y con la referencia al final.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: '¿Cuál de las siguientes herramientas NO es un gestor de referencias mencionado en el documento?',
+    options: ['A) Mendeley', 'B) Zotero', 'C) EndNote', 'D) Turnitin'],
+    answer: 'D) Turnitin',
+    explanation: 'Turnitin es un software de detección de plagio, no un gestor de referencias.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Seleccione los DOS elementos que son CORRECTOS en una referencia Vancouver de un libro.',
+    options: [
+      '1. El título del libro va en itálicas.',
+      '2. La editorial se menciona después del título y edición.',
+      '3. No es necesario incluir el año de publicación.',
+      '4. Los autores se listan con el apellido seguido de iniciales sin puntos.'
+    ],
+    answer: [
+      '1. El título del libro va en itálicas.',
+      '4. Los autores se listan con el apellido seguido de iniciales sin puntos.'
+    ],
+    explanation: 'En Vancouver el título suele ir en cursiva y los autores se escriben con apellido + iniciales sin puntos.',
+    multi: 'ON',
+    maxSelect: 2
+  },
+  {
+    question: 'Seleccione las TRES estrategias que ayudan a que un texto académico sea más persuasivo y atractivo.',
+    options: [
+      '1. Utilizar un léxico abundante y variado.',
+      '2. Incluir muchas frases cliché para sonar familiar.',
+      '3. Emplear preguntas retóricas para fomentar la reflexión.',
+      '4. Usar comparaciones y analogías para explicar conceptos complejos.',
+      '5. Repetir exactamente las mismas palabras clave en cada párrafo.',
+      '6. Mantener un tono informal y coloquial en todo momento.'
+    ],
+    answer: [
+      '1. Utilizar un léxico abundante y variado.',
+      '3. Emplear preguntas retóricas para fomentar la reflexión.',
+      '4. Usar comparaciones y analogías para explicar conceptos complejos.'
+    ],
+    explanation: 'Un léxico variado, preguntas retóricas y analogías mejoran la persuasión y claridad del texto académico.',
+    multi: 'ON',
+    maxSelect: 3
+  },
+  {
+    question: 'Complete la relación: CAUSA: Incluir una lista de referencias completa y correcta. EFECTO: …',
+    options: [
+      'A) Se aumenta la longitud del trabajo sin beneficio real.',
+      'B) Se dificulta que el lector acceda a las fuentes originales.',
+      'C) Se permite la verificación y profundización de las fuentes por parte del lector.',
+      'D) Se evita la necesidad de hacer citas dentro del texto.'
+    ],
+    answer: 'C) Se permite la verificación y profundización de las fuentes por parte del lector.',
+    explanation: 'Una lista de referencias completa permite al lector verificar y profundizar en las fuentes citadas.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Ordene los elementos para formar una cita correcta en el texto para el sistema Chicago Autor-Fecha.<br>I. Año<br>II. Página<br>III. Apellido del Autor',
+    options: ['A) III, I, II', 'B) I, II, III', 'C) II, III, I', 'D) III, II, I'],
+    answer: 'A) III, I, II',
+    explanation: 'El formato típico en Chicago Autor-Fecha es (Apellido, año, p. XX).',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Un estudiante de Historia del Arte está escribiendo su tesis y quiere usar un sistema que le permita incluir comentarios extensos en las notas. ¿Qué sistema de citación es el MÁS adecuado?',
+    options: [
+      'A) APA',
+      'B) Vancouver',
+      'C) Chicago (Sistema de Notas y Bibliografía)',
+      'D) Chicago (Sistema Autor-Fecha)'
+    ],
+    answer: 'C) Chicago (Sistema de Notas y Bibliografía)',
+    explanation: 'El sistema de Notas y Bibliografía de Chicago permite incluir comentarios extensos en las notas al pie.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Dada la siguiente referencia APA propuesta para un libro: “Pinker, Steven. (2018). Enlightenment now: The case for reason, science, humanism, and progress. Viking.” ¿Cuál es el ERROR en esta referencia?',
+    options: [
+      'A) El título no debe ir en cursiva.',
+      'B) El año no debe ir entre paréntesis.',
+      'C) La editorial está mal escrita.',
+      'D) El nombre del autor debe ir con el apellido primero, seguido de iniciales.'
+    ],
+    answer: 'D) El nombre del autor debe ir con el apellido primero, seguido de iniciales.',
+    explanation: 'En APA el autor se escribe “Apellido, Iniciales.” (Pinker, S.), no con el nombre completo.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Marque la opción que contiene únicamente afirmaciones VERDADERAS sobre el uso de “et al.”.<br>I. En APA 7ª, “et al.” se usa en la lista de referencias cuando hay más de 7 autores.<br>II. En Vancouver, “et al.” se usa en las citas dentro del texto cuando hay más de 6 autores.<br>III. En Chicago (Autor-Fecha), “et al.” se usa en las citas dentro del texto para 4 o más autores.<br>IV. “Et al.” es una abreviatura que significa “y otros”.',
+    options: ['A) I y II', 'B) II y III', 'C) I y IV', 'D) III y IV'],
+    answer: 'D) III y IV',
+    explanation: '“Et al.” significa “y otros”. En Chicago Autor-Fecha se usa a partir de 4 autores. Las afirmaciones I y II contienen imprecisiones.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Complete la analogía: TURNITIN es para DETECCIÓN DE PLAGIO, como MENDELEY es para:',
+    options: [
+      'A) Corrección gramatical',
+      'B) Gestión de referencias',
+      'C) Edición de texto colaborativo',
+      'D) Búsqueda de sinónimos'
+    ],
+    answer: 'B) Gestión de referencias',
+    explanation: 'Mendeley es un gestor de referencias bibliográficas.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: '¿Cuál de los siguientes NO es una especificación de formato general para un documento en APA 7ª edición?',
+    options: [
+      'A) Interlineado doble',
+      'B) Márgenes de 2.54 cm (1 pulgada)',
+      'C) Alineación justificada',
+      'D) Tipo de letra Comic Sans 12 pt'
+    ],
+    answer: 'D) Tipo de letra Comic Sans 12 pt',
+    explanation: 'Comic Sans no es una tipografía aceptada en APA. Además, se recomienda alineación a la izquierda, no justificada.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Complete la definición: La paráfrasis es la ______ de ideas con palabras propias, citando ______, pero sin comillas.',
+    options: [
+      'A) reproducción exacta - autor, año y página',
+      'B) reformulación - autor y año',
+      'C) traducción - el título de la obra',
+      'D) invención - el año de publicación'
+    ],
+    answer: 'B) reformulación - autor y año',
+    explanation: 'La paráfrasis consiste en reformular ideas con palabras propias, citando autor y año, sin usar comillas.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Relacione cada recurso estilístico con su principal finalidad.<br>1. Precisión Léxica<br>2. Preguntas Retóricas<br>3. Comparaciones y Analogías<br>4. Eliminación de Clichés',
+    options: [
+      'A) 1c, 2b, 3a, 4d',
+      'B) 1a, 2c, 3d, 4b',
+      'C) 1d, 2a, 3b, 4c',
+      'D) 1b, 2d, 3c, 4a'
+    ],
+    answer: 'A) 1c, 2b, 3a, 4d',
+    explanation: 'Precisión léxica → claridad; preguntas retóricas → reflexión; analogías → comprensión; eliminación de clichés → originalidad.',
+    multi: 'OFF',
+    maxSelect: 1
+  }
+        ];
+
+        // Evaluación – 16 preguntas
+        const quizDataExtra = [
+           { question: '¿Cuál es la etapa final en el proceso de escritura académica que garantiza la integridad y claridad del texto?', options: ['La planificación del esquema', 'La redacción del primer borrador', 'La revisión y edición exhaustiva', 'La elección del tema'], answer: 'La revisión y edición exhaustiva', explanation: 'La escritura académica no culmina con la redacción del borrador, sino que requiere una fase rigurosa de revisión y edición. Esta etapa incluye la corrección de contenido, estructura, citación, gramática y formato, asegurando que el texto sea claro, coherente, preciso y cumpla con las normas académicas. Sin una revisión cuidadosa, es probable que el texto presente errores que comprometan su credibilidad y efectividad.', multi: 'OFF', maxSelect: 1 },
+            { question: '¿Cuál de los siguientes NO es un propósito principal de la citación en un trabajo académico?', options: ['Aumentar artificialmente la extensión del trabajo', 'Dar credibilidad al basarse en investigaciones previas', 'Evitar el plagio al reconocer las ideas ajenas', 'Permitir que los lectores accedan a las fuentes originales'], answer: 'Aumentar artificialmente la extensión del trabajo', explanation: 'La citación tiene fines académicos y éticos específicos: fundamentar el trabajo en conocimiento previo, reconocer la autoría de ideas para evitar el plagio, y facilitar la verificación y profundización por parte de los lectores. Incluir citas solo para alargar el texto sin un propósito sustantivo contradice los principios de rigor y economía académica.', multi: 'OFF', maxSelect: 1 },
+            { question: 'En el estilo APA, ¿cómo se debe citar una paráfrasis de una idea de un autor?', options: ['Entre comillas, con autor, año y página', 'Con autor y año, sin número de página', 'Solo con el apellido del autor entre paréntesis', 'Con una nota al pie que incluya la referencia completa'], answer: 'Con autor y año, sin número de página', explanation: 'La paráfrasis consiste en reformular una idea con palabras propias. En APA, se cita indicando el apellido del autor y el año de publicación. El número de página es obligatorio solo para citas textuales, no para paráfrasis, a menos que se haga referencia a una parte específica de la fuente.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Según el estilo Vancouver, ¿cómo se manejan las citas dentro del texto?', options: ['Con notas al pie numeradas', 'Con números arábigos en superíndice o entre paréntesis, en orden de aparición', 'Con el apellido del autor y el año entre paréntesis', 'Con una lista alfabética al final del documento'], answer: 'Con números arábigos en superíndice o entre paréntesis, en orden de aparición', explanation: 'El estilo Vancouver (ICMJE) utiliza un sistema numérico. Cada fuente recibe un número según su primera mención en el texto, y ese mismo número se reutiliza si la fuente se cita nuevamente. Los números pueden aparecer en superíndice (¹) o entre paréntesis (1), generalmente colocados después del signo de puntuación.', multi: 'OFF', maxSelect: 1 },
+            { question: 'En el sistema de notas y bibliografía de Chicago, ¿qué significa la abreviatura "ibid."?', options: ['Se refiere a una fuente citada previamente, pero no de manera consecutiva', 'Indica que la cita proviene de una fuente en internet', 'Significa "en el mismo lugar" y se usa para repetir la fuente de la nota inmediatamente anterior', 'Es una abreviatura para "obra citada" que se emplea en la bibliografía'], answer: 'Significa "en el mismo lugar" y se usa para repetir la fuente de la nota inmediatamente anterior', explanation: '"Ibid." es una abreviatura latina que significa "ibidem" (en el mismo lugar). En el sistema de notas de Chicago, se utiliza cuando se cita exactamente la misma fuente (y misma página) que en la nota anterior. Si la página es diferente, se escribe "Ibid., [nueva página]". Su uso está restringido a citas consecutivas.', multi: 'OFF', maxSelect: 1 },
+            { question: '¿Cuál de las siguientes opciones describe correctamente una novedad de la 7ª edición de APA?', options: ['Se elimina el uso de DOI y se priorizan las URL completas', 'Se acepta el uso de "ellos" como pronombre singular para un lenguaje inclusivo', 'Se limita la lista de referencias a un máximo de 7 autores', 'Se reintroduce la frase "Recuperado de" para todas las fuentes en línea'], answer: 'Se acepta el uso de "ellos" como pronombre singular para un lenguaje inclusivo', explanation: 'La 7ª edición de APA introduce varias actualizaciones para promover la inclusividad. Entre ellas, se acepta el uso del pronombre singular (ellos/ellas) cuando se refiere a una persona cuyo género es desconocido o no binario, evitando así el lenguaje sexista. Otras novedades incluyen la inclusión obligatoria de DOI o URL, y listar hasta 20 autores en referencias.', multi: 'OFF', maxSelect: 1 },
+            { question: 'En el estilo Vancouver, ¿cuál es el elemento más importante para localizar un artículo científico de forma permanente?', options: ['El nombre completo de la revista', 'El número de volumen y de página', 'La fecha de consulta de la página web', 'El Digital Object Identifier (DOI)'], answer: 'El Digital Object Identifier (DOI)', explanation: 'El DOI es un identificador único y persistente para documentos digitales. En el estilo Vancouver (y en la mayoría de los sistemas modernos), es el elemento preferido y más confiable para localizar un artículo científico, ya que garantiza el acceso permanente incluso si la URL cambia. Se debe incluir siempre que esté disponible.', multi: 'OFF', maxSelect: 1 },
+            { question: '¿Cuál de los siguientes recursos estilísticos se utiliza para facilitar la comprensión de conceptos complejos mediante comparaciones con ideas familiares?', options: ['Preguntas retóricas', 'Analogías', 'Hipérbole', 'Palabras baúl'], answer: 'Analogías', explanation: 'Las analogías son comparaciones extensas que relacionan un concepto nuevo o abstracto con algo conocido por el lector. Este recurso estilístico ayuda a visualizar y comprender ideas complejas, haciendo el texto más claro, memorable y persuasivo. A diferencia de la hipérbole (exageración) o las preguntas retóricas, la analogía se enfoca en explicar por semejanza.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Durante la revisión de un texto, ¿cuál es el primer nivel jerárquico que se debe evaluar?', options: ['Nivel de contenido y estructura (coherencia global, pertinencia de ideas)', 'Nivel gramatical y notacional (ortografía, puntuación)', 'Nivel de formato (márgenes, interlineado, tipografía)', 'Nivel de estilo y redacción (claridad, vocabulario, fluidez)'], answer: 'Nivel de contenido y estructura (coherencia global, pertinencia de ideas)', explanation: 'La revisión debe ser un proceso jerárquico que comience por los aspectos macro. Primero se evalúa si el contenido es relevante, si la estructura es lógica, si las ideas están bien sustentadas y si las fuentes están correctamente integradas. Corregir errores de forma o estilo antes de asegurar la solidez del contenido puede ser un desperdicio de esfuerzo si luego hay que reescribir secciones completas.', multi: 'OFF', maxSelect: 1 },
+            { question: '¿Cuál de las siguientes herramientas es más útil para verificar el cumplimiento de criterios específicos durante la revisión de un texto?', options: ['Un diccionario de sinónimos', 'Una lista de cotejo (checklist)', 'Un corrector ortográfico automático', 'Un gestor de referencias bibliográficas'], answer: 'Una lista de cotejo (checklist)', explanation: 'Una lista de cotejo es un instrumento que enumera, punto por punto, los criterios que el texto debe cumplir (ej: ¿tiene introducción?, ¿las citas siguen la norma APA?, ¿los párrafos tienen cohesión?). Permite una revisión sistemática y evita pasar por alto aspectos importantes. Es especialmente útil para verificar estructura, formato y elementos obligatorios.', multi: 'OFF', maxSelect: 1 },
+            { question: 'En el estilo APA, al citar un libro en la lista de referencias, ¿qué elemento debe ir en cursiva?', options: ['El título del libro', 'El nombre de la editorial', 'El lugar de publicación', 'El año de publicación'], answer: 'El título del libro', explanation: 'Según las normas APA, en la lista de referencias, el título del libro debe ir en cursiva. Esto ayuda a distinguirlo visualmente y es una convención internacional para títulos de obras completas. El formato es: Apellido, A. A. (Año). Título del libro en cursiva. Editorial.', multi: 'OFF', maxSelect: 1 },
+            { question: 'En el estilo Chicago, sistema autor-fecha, ¿cómo se cita en el texto un trabajo de tres autores?', options: ['(Apellido del primer autor, Apellido del segundo autor, y Apellido del tercer autor, Año)', '(Apellido del primer autor, Año)', '(Apellido del primer autor, Año, et al.)', '(Apellido del primer autor et al., Año)'], answer: '(Apellido del primer autor et al., Año)', explanation: 'En el sistema autor-fecha de Chicago, para una obra con tres o más autores, se cita en el texto con el apellido del primer autor seguido de "et al." y el año. "Et al." es la abreviatura de "et alia" (y otros). En la lista de referencias, sin embargo, se deben listar todos los autores.', multi: 'OFF', maxSelect: 1 },
+            { question: '¿Cuál de los siguientes es un error común al utilizar el estilo Vancouver?', options: ['Incluir el DOI para artículos de revista', 'Ordenar la lista de referencias alfabéticamente por autor', 'Usar números arábigos entre paréntesis para las citas en el texto', 'Abreviar los nombres de las revistas según estándares MEDLINE'], answer: 'Ordenar la lista de referencias alfabéticamente por autor', explanation: 'El estilo Vancouver exige que la lista de referencias esté ordenada numéricamente, según el orden de aparición de las citas en el texto. Ordenarla alfabéticamente es un error grave, ya que rompe la correspondencia directa entre el número de la cita en el texto y su entrada en la lista.', multi: 'OFF', maxSelect: 1 },
+            { question: '¿Qué técnica de revisión implica leer el texto en voz alta para identificar problemas de fluidez?', options: ['Revisión en papel', 'Uso de listas de cotejo', 'Lectura crítica en voz alta', 'Búsqueda de sinónimos'], answer: 'Lectura crítica en voz alta', explanation: 'Explicación14.', multi: 'OFF', maxSelect: 1 },
+            { question: '¿Qué término se refiere a palabras vagas y sobreutilizadas que deben evitarse en la escritura académica?', options: ['Palabras baúl', 'Analogías', 'Clichés', 'Hipérboles'], answer: 'Palabras baúl', explanation: 'Las "palabras baúl" son términos genéricos y poco precisos (como "cosa", "asunto", "interesante", "bueno") que no transmiten información concreta. Su uso empobrece el texto y genera ambigüedad. En la escritura académica se deben reemplazar por vocabulario específico, técnico y descriptivo que comunique con exactitud.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Al escribir un artículo académico, ¿cuál de las siguientes acciones es parte del proceso de pos-escritura?', options: ['Definir la audiencia y el propósito', 'Buscar y seleccionar fuentes bibliográficas', 'Reorganizar párrafos para mejorar la coherencia lógica', 'Realizar una lluvia de ideas sobre el tema'], answer: 'Reorganizar párrafos para mejorar la coherencia lógica', explanation: 'La pos-escritura es la fase de revisión y edición que ocurre después de tener un borrador completo. Incluye acciones como reorganizar la estructura, pulir el estilo, corregir gramática y verificar las citas. Definir la audiencia, buscar fuentes y realizar lluvias de ideas son actividades de la fase de planificación o pre-escritura.', multi: 'OFF', maxSelect: 1 },
+        ];
+
+        // ========== CONFIGURACIÓN DEL TEMPORIZADOR DE EVALUACIÓN ==========
+        // Tiempo total: 16 minutos = 960 segundos (igual que Tema 1)
+        const EVAL_TIMER_SECONDS = 960;
+
+        // Tres fases de color según el tiempo RESTANTE (en segundos).
+        const EVAL_TIMER_PHASES = [
+            { minSeconds: 480, colorClass: 'text-emerald-600 bg-emerald-50 border-emerald-300' }, // ≥ 8 min → verde
+            { minSeconds: 60,  colorClass: 'text-amber-600 bg-amber-50 border-amber-300' },     // ≥ 1 min  → ámbar
+            { minSeconds: 0,   colorClass: 'text-red-600 bg-red-50 border-red-300' }            // < 1 min  → rojo
+        ];
+        // ==================================================================
+
+        let state = {
+            currentMode: 'deber',
+            view: 'quiz_home',
+            studentName: '',
+            studentEmail: '',
+            activeQuestions: [],
+            currentQuestion: 0,
+            score: 0,
+            selectedAnswer: null,
+            isAnswerCorrect: null,
+            emailStatus: null,
+            emailAnalysis: null,
+            emailAnalysisMsg: '',
+            timeLeft: 0
+        };
+
+        let timerInterval = null;
+
+        const disposableDomains = [
+            'tempmail.com','temp-mail.org','guerrillamail.com','10minutemail.com','mailinator.com',
+            'yopmail.com','throwawaymail.com','fakeinbox.com','trashmail.com','getnada.com',
+            'maildrop.cc','dispostable.com','sharklasers.com','guerrillamailblock.com'
+        ];
+        const trustedProviders = [
+            'gmail.com','googlemail.com','hotmail.com','hotmail.es','hotmail.co.uk','outlook.com',
+            'outlook.es','live.com','msn.com','yahoo.com','yahoo.es','icloud.com','me.com',
+            'protonmail.com','proton.me','aol.com','zoho.com','gmx.com','mail.com'
+        ];
+
+        function isValidEmailFormat(email) {
+            const re = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
+            return re.test(email) && email.length <= 254 && !email.includes('..') && !email.startsWith('.') && !email.endsWith('.');
+        }
+
+        function analyzeEmail(email) {
+            const lower = email.toLowerCase().trim();
+            if (!lower) return { valid: false, msg: 'Escribe un correo electrónico.' };
+            if (!isValidEmailFormat(lower)) return { valid: false, msg: 'Formato inválido. Revisa que tenga @ y un dominio correcto.' };
+            const domain = lower.split('@')[1];
+            if (!domain || domain.length < 3) return { valid: false, msg: 'Dominio incompleto o inválido.' };
+            if (disposableDomains.some(d => domain === d || domain.endsWith('.' + d))) {
+                return { valid: false, msg: 'Correo temporal / desechable detectado. Usa un correo real.' };
+            }
+            const isTrusted = trustedProviders.some(p => domain === p);
+            const hasGoodTld = /\.(com|es|net|org|edu|gov|mx|ar|co|uk|de|fr|it|pt|br|cl)$/i.test(domain);
+            if (!hasGoodTld && !isTrusted) {
+                return { valid: false, msg: 'Dominio poco común o sospechoso. Usa Gmail, Hotmail/Outlook, Yahoo, etc.' };
+            }
+            let analysisText = '';
+            if (domain.includes('hotmail') || domain.includes('outlook') || domain.includes('live.com') || domain.includes('msn.com')) {
+                analysisText = 'Análisis: proveedor Microsoft (Hotmail/Outlook) detectado · formato correcto · dominio legítimo';
+            } else if (domain.includes('gmail') || domain.includes('googlemail')) {
+                analysisText = 'Análisis: proveedor Google (Gmail) detectado · formato correcto · dominio legítimo';
+            } else if (isTrusted) {
+                analysisText = 'Análisis: proveedor conocido · formato correcto · dominio legítimo';
+            } else {
+                analysisText = 'Análisis: formato válido · dominio con TLD estándar · no se detectaron patrones de correo temporal';
+            }
+            return { valid: true, msg: analysisText };
+        }
+
+        function showSection(section, btn) {
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            stopTimer();
+            const app = document.getElementById('app');
+            if (section === 'pdf') {
+                app.innerHTML = `<div class="animate-fade-in"><h2 class="text-xl font-bold mb-4">📄 Pizarra Virtual</h2><div class="iframe-container"><iframe src="${DRIVE_PDF_URL}" width="100%" height="100%" allow="autoplay"></iframe></div></div>`;
+            } else if (section === 'video') {
+                app.innerHTML = `<div class="animate-fade-in"><h2 class="text-xl font-bold mb-4">🎥 Video Clase</h2><div class="iframe-container"><iframe src="${DRIVE_VIDEO_URL}" width="100%" height="100%" allow="autoplay"></iframe></div></div>`;
+            }
+        }
+
+        function prepQuiz(mode, btn) {
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            stopTimer();
+            state = {
+                currentMode: mode,
+                view: 'quiz_home',
+                studentName: '',
+                studentEmail: '',
+                activeQuestions: [],
+                currentQuestion: 0,
+                score: 0,
+                selectedAnswer: null,
+                isAnswerCorrect: null,
+                emailStatus: null,
+                emailAnalysis: null,
+                emailAnalysisMsg: '',
+                timeLeft: 0
+            };
+            render();
+        }
+
+        function startQuiz() {
+            if (state.currentMode === 'deber') {
+                // Deber: 50 preguntas en orden
+                state.activeQuestions = [...quizData];
+            } else if (state.currentMode === 'evaluacion') {
+                // Repaso: 20 preguntas aleatorias
+                state.activeQuestions = [...quizData]
+                    .sort(() => 0.5 - Math.random())
+                    .slice(0, 20);
+            } else if (state.currentMode === 'extra') {
+                // Evaluación: 16 preguntas en orden
+                state.activeQuestions = [...quizDataExtra];
+            }
+            state.view = 'name_input';
+            state.emailAnalysis = null;
+            state.emailAnalysisMsg = '';
+            render();
+        }
+
+        function onEmailInput() {
+            const e = document.getElementById('email-in');
+            if (!e) return;
+            const val = e.value.trim();
+            if (val.length < 5) {
+                state.emailAnalysis = null;
+                state.emailAnalysisMsg = '';
+                updateEmailUI();
+                return;
+            }
+            state.emailAnalysis = 'checking';
+            state.emailAnalysisMsg = 'Analizando correo…';
+            updateEmailUI();
+            clearTimeout(window._emailCheckTimer);
+            window._emailCheckTimer = setTimeout(() => {
+                const result = analyzeEmail(val);
+                state.emailAnalysis = result.valid ? 'valid' : 'invalid';
+                state.emailAnalysisMsg = result.msg;
+                updateEmailUI();
+            }, 600);
+        }
+
+        function updateEmailUI() {
+            const feedback = document.getElementById('email-feedback');
+            const analysis = document.getElementById('email-analysis');
+            const input = document.getElementById('email-in');
+            if (!feedback || !analysis || !input) return;
+            if (state.emailAnalysis === 'checking') {
+                feedback.innerHTML = `<span class="text-slate-500 text-sm flex items-center gap-2"><span class="dot-pulse">●</span> Verificando…</span>`;
+                analysis.innerHTML = `<p class="text-xs text-slate-400 mt-1">${state.emailAnalysisMsg}</p>`;
+                input.classList.remove('border-red-400', 'border-emerald-400');
+                input.classList.add('border-slate-300');
+            } else if (state.emailAnalysis === 'invalid') {
+                feedback.innerHTML = `<span class="text-red-600 text-sm font-semibold">✗ Correo no válido o inexistente</span>`;
+                analysis.innerHTML = `<p class="text-xs text-red-500/80 mt-1">${state.emailAnalysisMsg}</p>`;
+                input.classList.remove('border-emerald-400', 'border-slate-300');
+                input.classList.add('border-red-400');
+            } else if (state.emailAnalysis === 'valid') {
+                feedback.innerHTML = `<span class="text-emerald-600 text-sm font-semibold">✓ Correo aceptado</span>`;
+                analysis.innerHTML = `<p class="text-xs text-emerald-600/80 mt-1">${state.emailAnalysisMsg}</p>`;
+                input.classList.remove('border-red-400', 'border-slate-300');
+                input.classList.add('border-emerald-400');
+            } else {
+                feedback.innerHTML = '';
+                analysis.innerHTML = '';
+                input.classList.remove('border-red-400', 'border-emerald-400');
+                input.classList.add('border-slate-300');
+            }
+        }
+
+        function validaDatos() {
+            const n = document.getElementById('name-in').value.trim();
+            const e = document.getElementById('email-in').value.trim();
+            if (n.length <= 2) {
+                alert("Ingresa nombre completo (mínimo 3 caracteres).");
+                return;
+            }
+            const result = analyzeEmail(e);
+            state.emailAnalysis = result.valid ? 'valid' : 'invalid';
+            state.emailAnalysisMsg = result.msg;
+            updateEmailUI();
+            if (!result.valid) return;
+            state.studentName = n;
+            state.studentEmail = e;
+            state.view = 'playing';
+            if (state.currentMode === 'extra') {
+                startTimer();
+            }
+            render();
+        }
+
+        // ---------- TEMPORIZADOR (solo Evaluación / extra) ----------
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const s = (seconds % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function getTimerPhaseClass(remaining) {
+            for (const phase of EVAL_TIMER_PHASES) {
+                if (remaining >= phase.minSeconds) {
+                    return phase.colorClass;
+                }
+            }
+            return EVAL_TIMER_PHASES[EVAL_TIMER_PHASES.length - 1].colorClass;
+        }
+
+        function startTimer() {
+            stopTimer();
+            state.timeLeft = EVAL_TIMER_SECONDS;
+            timerInterval = setInterval(() => {
+                state.timeLeft--;
+                if (state.timeLeft <= 0) {
+                    state.timeLeft = 0;
+                    stopTimer();
+                    state.view = 'results';
+                    render();
+                    enviarCorreo();
+                    return;
+                }
+                const timerEl = document.getElementById('eval-timer');
+                if (timerEl) {
+                    timerEl.textContent = formatTime(state.timeLeft);
+                    timerEl.className = `px-3 py-1.5 rounded-xl border-2 font-black text-sm tabular-nums ${getTimerPhaseClass(state.timeLeft)}`;
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        // ---------- LÓGICA SINGLE + MULTI ----------
+        function isMultiQuestion(q) {
+            return q.multi === 'ON';
+        }
+
+        function arraysEqual(a, b) {
+            if (!Array.isArray(a) || !Array.isArray(b)) return false;
+            if (a.length !== b.length) return false;
+            const sa = [...a].sort();
+            const sb = [...b].sort();
+            return sa.every((v, i) => v === sb[i]);
+        }
+
+        function handleAnswer(idx) {
+            if (state.isAnswerCorrect !== null) return;
+            const currentQ = state.activeQuestions[state.currentQuestion];
+            const option = currentQ.options[idx];
+
+            if (isMultiQuestion(currentQ)) {
+                let selected = Array.isArray(state.selectedAnswer) ? [...state.selectedAnswer] : [];
+                const pos = selected.indexOf(option);
+                if (pos > -1) {
+                    selected.splice(pos, 1);
+                } else {
+                    if (selected.length >= currentQ.maxSelect) return;
+                    selected.push(option);
+                }
+                state.selectedAnswer = selected;
+                render();
+            } else {
+                if (state.selectedAnswer !== null) return;
+                state.selectedAnswer = option;
+                state.isAnswerCorrect = (option === currentQ.answer);
+                if (state.isAnswerCorrect) state.score++;
+                render();
+                if (state.isAnswerCorrect) {
+                    setTimeout(() => nextQuestion(), 1000);
+                }
+            }
+        }
+
+        function checkMultiAnswer() {
+            if (state.isAnswerCorrect !== null) return;
+            const currentQ = state.activeQuestions[state.currentQuestion];
+            if (!isMultiQuestion(currentQ)) return;
+            const selected = Array.isArray(state.selectedAnswer) ? state.selectedAnswer : [];
+            if (selected.length === 0) return;
+            const correctAnswers = Array.isArray(currentQ.answer) ? currentQ.answer : [currentQ.answer];
+            state.isAnswerCorrect = arraysEqual(selected, correctAnswers);
+            if (state.isAnswerCorrect) state.score++;
+            render();
+            if (state.isAnswerCorrect) {
+                setTimeout(() => nextQuestion(), 1000);
+            }
+        }
+
+        function nextQuestion() {
+            if (state.currentQuestion + 1 < state.activeQuestions.length) {
+                state.currentQuestion++;
+                state.selectedAnswer = null;
+                state.isAnswerCorrect = null;
+                render();
+            } else {
+                stopTimer();
+                state.view = 'results';
+                render();
+                enviarCorreo();
+            }
+        }
+
+        function enviarCorreo() {
+            if (!state.studentEmail) return;
+            state.emailStatus = 'sending';
+            render();
+            const scorePerc = Math.round((state.score / state.activeQuestions.length) * 100);
+            const totalQ = state.activeQuestions.length;
+            let imageUrl = '';
+            let mensaje = '';
+            if (scorePerc >= 90) {
+                imageUrl = 'https://img.icons8.com/color/128/medal2.png';
+                mensaje = `¡Excelente trabajo, ${state.studentName}! Obtuviste un resultado sobresaliente.`;
+            } else if (scorePerc >= 70) {
+                imageUrl = 'https://img.icons8.com/color/128/diploma.png';
+                mensaje = `¡Muy bien, ${state.studentName}! Has aprobado con un buen resultado.`;
+            } else if (scorePerc >= 50) {
+                imageUrl = 'https://img.icons8.com/color/128/ok.png';
+                mensaje = `Buen esfuerzo, ${state.studentName}. Sigue practicando para mejorar.`;
+            } else {
+                imageUrl = 'https://img.icons8.com/color/128/error.png';
+                mensaje = `Ánimo, ${state.studentName}. Revisa el material y vuelve a intentarlo.`;
+            }
+            const params = {
+                to_name: state.studentName,
+                to_email: state.studentEmail,
+                score: scorePerc,
+                correct_answers: state.score,
+                total_questions: totalQ,
+                mode_name: state.currentMode.toUpperCase(),
+                image_url: imageUrl,
+                mensaje: mensaje,
+                fecha: new Date().toLocaleDateString('es-ES', {
+                    year: 'numeric', month: 'long', day: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                })
+            };
+            emailjs.send("service_dhvsi72", "template_cy74x9h", params)
+                .then(() => {
+                    state.emailStatus = 'success';
+                    render();
+                })
+                .catch((err) => {
+                    console.error('Error EmailJS:', err);
+                    state.emailStatus = 'error';
+                    render();
+                });
+        }
+
+        function render() {
+            const app = document.getElementById('app');
+            
+            let modeTitle = '';
+            let modeDesc = '';
+            if (state.currentMode === 'deber') {
+                modeTitle = '📚 Deber';
+                modeDesc = 'Resuelve las 50 preguntas del banco en orden.';
+            } else if (state.currentMode === 'evaluacion') {
+                modeTitle = '📝 Repaso';
+                modeDesc = 'Prueba de 20 preguntas seleccionadas al azar.';
+            } else if (state.currentMode === 'extra') {
+                modeTitle = '📊 Evaluación';
+                modeDesc = 'Resuelve las 16 preguntas de la Evaluación (tiempo límite: 16 min).';
+            }
+            
+            if (state.view === 'quiz_home') {
+                app.innerHTML = `
+                <div class="text-center py-16 animate-fade-in bg-white rounded-[3rem] shadow-xl border">
+                    <h2 class="text-4xl font-black text-slate-800 mb-2">${modeTitle}</h2>
+                    <p class="text-slate-500 mb-8 text-lg">${modeDesc}</p>
+                    <button onclick="startQuiz()" class="bg-emerald-600 text-white px-12 py-5 rounded-2xl font-black text-xl hover:bg-emerald-700 transition-all">
+                        INICIAR
+                    </button>
+                </div>`;
+            }
+
+            if (state.view === 'name_input') {
+                app.innerHTML = `
+                <div class="max-w-md mx-auto bg-white p-10 rounded-[2.5rem] shadow-2xl animate-fade-in">
+                    <h2 class="text-2xl font-black mb-6 text-center">Registro de Estudiante</h2>
+                    <input id="name-in" type="text" placeholder="Nombre y Apellido completo" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl mb-4 focus:border-emerald-500 outline-none">
+                    
+                    <div class="relative mb-1">
+                        <input id="email-in" type="email" placeholder="Correo para recibir nota (Gmail, Hotmail…)" 
+                               class="w-full p-4 bg-slate-50 border border-slate-300 rounded-xl focus:border-emerald-500 outline-none transition-colors"
+                               oninput="onEmailInput()" onblur="onEmailInput()">
+                    </div>
+                    
+                    <div id="email-feedback" class="min-h-[22px] mb-1"></div>
+                    <div id="email-analysis" class="mb-5"></div>
+                    
+                    <button onclick="validaDatos()" class="w-full bg-slate-900 text-white py-4 rounded-xl font-bold hover:bg-slate-800 transition-all">
+                        ENTRAR AL TEST
+                    </button>
+                    <p class="text-center text-[11px] text-slate-400 mt-4">Se verifica formato y se descartan correos temporales. No se envía nada hasta terminar el test.</p>
+                </div>`;
+                setTimeout(updateEmailUI, 50);
+            }
+
+            if (state.view === 'playing') {
+                const q = state.activeQuestions[state.currentQuestion];
+                const progress = ((state.currentQuestion + 1) / state.activeQuestions.length) * 100;
+                const multi = isMultiQuestion(q);
+                const selected = multi
+                    ? (Array.isArray(state.selectedAnswer) ? state.selectedAnswer : [])
+                    : (state.selectedAnswer ? [state.selectedAnswer] : []);
+
+                const multiHint = multi
+                    ? `<p class="text-sm text-sky-600 font-semibold mb-4">
+                         Selección múltiple · elige ${q.maxSelect} respuesta${q.maxSelect > 1 ? 's' : ''}
+                         ${selected.length > 0 ? `(${selected.length}/${q.maxSelect})` : ''}
+                       </p>`
+                    : '';
+
+                // Timer solo en Evaluación (extra)
+                const timerHtml = (state.currentMode === 'extra')
+                    ? `<div id="eval-timer" class="px-3 py-1.5 rounded-xl border-2 font-black text-sm tabular-nums ${getTimerPhaseClass(state.timeLeft)}">
+                           ${formatTime(state.timeLeft)}
+                       </div>`
+                    : '';
+
+                app.innerHTML = `
+                <div class="animate-fade-in">
+                    <div class="flex justify-between items-center mb-6 px-4 gap-4">
+                        <span class="font-black text-emerald-600">${state.currentQuestion + 1} / ${state.activeQuestions.length}</span>
+                        <div class="flex-1 max-w-xs bg-slate-200 h-2 rounded-full overflow-hidden">
+                            <div class="bg-emerald-500 h-full transition-all" style="width:${progress}%"></div>
+                        </div>
+                        ${timerHtml}
+                    </div>
+                    <div class="bg-white p-8 md:p-12 rounded-[2.5rem] shadow-xl border">
+                        <h2 class="text-2xl font-bold text-slate-800 mb-2 leading-tight">${q.question}</h2>
+                        ${multiHint}
+                        <div class="grid gap-3">
+                            ${q.options.map((opt, idx) => {
+                                let style = "border-slate-100 bg-slate-50 hover:border-emerald-200";
+                                const isSelected = selected.includes(opt);
+
+                                if (state.isAnswerCorrect !== null) {
+                                    if (multi) {
+                                        const correctSet = Array.isArray(q.answer) ? q.answer : [q.answer];
+                                        if (correctSet.includes(opt) && isSelected) {
+                                            style = "border-emerald-500 bg-emerald-100 text-emerald-800";
+                                        } else if (isSelected && !correctSet.includes(opt)) {
+                                            style = "border-red-500 bg-red-100 text-red-800";
+                                        } else if (correctSet.includes(opt) && !isSelected) {
+                                            style = "border-emerald-300 bg-emerald-50 text-emerald-700";
+                                        }
+                                    } else {
+                                        if (opt === q.answer) {
+                                            style = "border-emerald-500 bg-emerald-100 text-emerald-800";
+                                        } else if (isSelected) {
+                                            style = "border-red-500 bg-red-100 text-red-800";
+                                        }
+                                    }
+                                } else if (isSelected) {
+                                    if (multi) {
+                                        style = "border-sky-400 bg-sky-100 text-sky-800";
+                                    } else {
+                                        style = "border-emerald-500 bg-emerald-100 text-emerald-800";
+                                    }
+                                }
+
+                                return `<button onclick="handleAnswer(${idx})" 
+                                            class="p-5 text-left border-2 rounded-xl font-bold transition-all ${style}">
+                                            ${opt}
+                                        </button>`;
+                            }).join('')}
+                        </div>
+
+                        ${multi && state.isAnswerCorrect === null ? `
+                            <button onclick="checkMultiAnswer()" 
+                                class="mt-6 w-full py-4 rounded-xl font-bold transition-all
+                                ${selected.length === q.maxSelect 
+                                    ? 'bg-sky-600 text-white hover:bg-sky-700' 
+                                    : 'bg-slate-200 text-slate-400 cursor-not-allowed'}"
+                                ${selected.length !== q.maxSelect ? 'disabled' : ''}>
+                                Comprobar respuesta (${selected.length}/${q.maxSelect})
+                            </button>
+                        ` : ''}
+
+                        ${state.selectedAnswer !== null && state.isAnswerCorrect === false ? `
+                            <div class="mt-6 p-5 bg-amber-50 border border-amber-200 rounded-xl">
+                                <p class="font-bold text-amber-800 mb-2">Explicación:</p>
+                                <p class="text-slate-700">${q.explanation}</p>
+                            </div>
+                            <button onclick="nextQuestion()" class="mt-6 w-full bg-emerald-600 text-white py-4 rounded-xl font-bold hover:bg-emerald-700 transition-all">
+                                Siguiente pregunta
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>`;
+            }
+
+            if (state.view === 'results') {
+                const scorePerc = Math.round((state.score / state.activeQuestions.length) * 100);
+                app.innerHTML = `
+                <div class="max-w-md mx-auto text-center animate-fade-in bg-white p-12 rounded-[3rem] shadow-2xl">
+                    <h2 class="text-2xl font-black mb-2">${state.studentName}</h2>
+                    <p class="text-slate-400 uppercase text-xs font-bold mb-6">${state.currentMode}</p>
+                    <div class="text-7xl font-black text-emerald-600 mb-4">${scorePerc}%</div>
+                    <p class="text-lg font-bold text-slate-700 mb-10">${state.score} / ${state.activeQuestions.length} correctas</p>
+                    <button onclick="location.reload()" class="w-full bg-slate-900 text-white py-4 rounded-xl font-bold">VOLVER AL INICIO</button> 
+                    <p class="mt-6 text-xs font-bold text-slate-400"> 
+                        ${state.emailStatus === 'success' ? '✅ Nota e imagen enviadas al correo' : 
+                          state.emailStatus === 'error' ? '⚠️ Error al enviar nota e imagen' : 
+                          '⏳ Enviando nota e imagen al correo...'}
+                    </p>
+                </div>`;
+            }
+        }
+        render();
+    </script>
+</body>
+</html>
